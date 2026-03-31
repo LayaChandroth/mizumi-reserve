@@ -7,6 +7,28 @@ export default function UIOverlay() {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const chapter = CHAPTERS[currentChapter]
   const showContact = scrollProgress > 0.85
+
+  const getContactStyle = (): React.CSSProperties => {
+    const baseStyle = isMobile 
+      ? { ...styles.contactSection, ...styles.contactSectionMobile }
+      : styles.contactSection
+
+    if (!showContact) {
+      return {
+        ...baseStyle,
+        opacity: 0,
+        transform: isMobile ? 'translateY(30px)' : 'translateY(30px) translateX(20px)',
+        pointerEvents: 'none' as const,
+      }
+    }
+
+    return {
+      ...baseStyle,
+      opacity: 1,
+      transform: 'translateY(0) translateX(0)',
+      pointerEvents: 'auto' as const,
+    }
+  }
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -95,7 +117,7 @@ export default function UIOverlay() {
       )}
 
       {showContact && (
-        <div style={isMobile ? { ...styles.contactSection, ...styles.contactSectionMobile } : styles.contactSection} className="glass">
+        <div style={getContactStyle()} className="glass">
           <h2 style={styles.contactTitle}>Experience Mizumi Reserve</h2>
           <p style={styles.contactSubtitle}>Schedule your private viewing today</p>
 
@@ -356,6 +378,7 @@ export default function UIOverlay() {
     WebkitBackdropFilter: 'blur(20px)',
     border: '1px solid rgba(255, 255, 255, 0.08)',
     borderRadius: 16,
+    transition: 'opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1)',
   },
   contactSectionMobile: {
     right: 16,
